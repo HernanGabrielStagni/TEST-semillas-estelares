@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Semillas Estelares</title>
+    <meta name="description" content="Descubre si eres una Semilla Estelar y cuál es tu misión. Test de autoconocimiento basado en el PDF de Gigantes Dormidos." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+
+    <!-- ══════════════════════════════════════
+         INTRO VIDEO OVERLAY
+    ══════════════════════════════════════ -->
+    <div id="video-overlay">
+      <div id="intro-controls" class="intro-controls">
+        <h3>Presentación</h3>
+        <div class="controls-row">
+          <button id="play-intro" class="ctrl-btn play">Iniciar</button>
+          <button id="skip-intro" class="ctrl-btn skip">Saltar</button>
+        </div>
+      </div>
+      <video id="intro-video" playsinline>
+        <source src="img/FINAL ANIMACION ESPACIO SEMILLAS.MP4" type="video/mp4" />
+        Tu navegador no soporta video.
+      </video>
+    </div>
+
+    <!-- Fondo de estrellas -->
+    <div id="stars-bg"></div>
+
+    <!-- Barra de marca persistente -->
+    <div id="sticky-brand-bar" class="sticky-brand-bar">
+      <div class="mini-logo-frame">
+        <img src="img/Logo espacio semillas.jpg" alt="Logo mini" />
+      </div>
+      <span class="brand-name">Espacio Semillas</span>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         CONTENIDO PRINCIPAL
+    ══════════════════════════════════════ -->
+    <div id="app" class="app-container">
+
+      <!-- Logo -->
+      <div class="logo-container">
+        <img src="img/Logo espacio semillas.jpg" alt="Espacio Semillas" />
+      </div>
+
+      <!-- Cabecera -->
+      <header class="site-header">
+        <h1>Semillas Estelares</h1>
+        <div class="badge">Test de Autoconocimiento</div>
+        <p>Descubre el origen de tu Alma ✦</p>
+      </header>
+
+      <!-- ──────────────────────────────────
+           PANTALLA 1 — Datos del participante
+      ────────────────────────────────── -->
+      <div id="screen-form" class="screen active">
+        <div class="card">
+          <form id="studentForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label>Nombre *</label>
+                <input type="text" id="nombre" required placeholder="Tu nombre" />
+                <span id="nombre-error" class="error-msg">El nombre es obligatorio</span>
+              </div>
+              <div class="field">
+                <label>Apellido *</label>
+                <input type="text" id="apellido" required placeholder="Tu apellido" />
+                <span id="apellido-error" class="error-msg">El apellido es obligatorio</span>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>DNI *</label>
+                <input type="text" id="dni" required placeholder="Solo números" />
+                <span id="dni-error" class="error-msg">DNI requerido (mín. 7 dígitos)</span>
+              </div>
+              <div class="field">
+                <label>Email (Opcional)</label>
+                <input type="email" id="email" placeholder="ejemplo@mail.com" />
+                <span id="email-error" class="error-msg">Formato de email incorrecto</span>
+              </div>
+            </div>
+            <button type="submit" id="startTestBtn" class="btn-primary" disabled style="width:100%; margin-top:2rem">
+              Comenzar el Test →
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ──────────────────────────────────
+           PANTALLA 2 — Test (20 preguntas)
+      ────────────────────────────────── -->
+      <div id="screen-test" class="screen">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-track">
+            <div id="progress-fill" class="progress-bar-fill"></div>
+          </div>
+          <div id="progress-text" class="progress-text">0 / 20 respondidas</div>
+        </div>
+        <div id="questions-container"></div>
+
+        <!-- Panel inferior: mapa de respuestas + botón -->
+        <div id="test-footer" style="margin-top:2.5rem;">
+          <div class="answer-map-wrap">
+            <div class="answer-map-title" id="map-title">Respondidas: 0 / 20</div>
+            <div id="answer-map" class="answer-map"></div>
+          </div>
+          <button id="reviewBtn" class="btn-primary" style="max-width:400px; margin:1.5rem auto 0; display:block;">
+            Ver mi resumen →
+          </button>
+        </div>
+      </div>
+
+      <!-- ──────────────────────────────────
+           PANTALLA 3 — Revisión
+      ────────────────────────────────── -->
+      <div id="screen-review" class="screen">
+        <div class="card review-card">
+          <h2>Revisión de tus respuestas</h2>
+          <p class="review-subtitle">Revisá cada valor antes de ver tu resultado. Podés editar si querés cambiar algo.</p>
+          <div id="review-grid" class="review-grid"></div>
+          <div id="review-total" class="review-total">
+            <div class="review-total-label">Puntaje provisional</div>
+            <div id="review-score" class="review-total-score">0<span>/200</span></div>
+          </div>
+          <div class="review-actions">
+            <button id="editBtn" class="btn-secondary">← Editar respuestas</button>
+            <button id="submitBtn" class="btn-primary">Ver mis resultados →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ──────────────────────────────────
+           PANTALLA 4 — Resultados
+      ────────────────────────────────── -->
+      <div id="screen-results" class="screen results-screen">
+        <div class="results-card">
+          <h2 id="result-title">Tu resultado</h2>
+
+          <!-- Anillo de progreso -->
+          <div class="progress-container">
+            <div class="ring-box">
+              <svg width="160" height="160" viewBox="0 0 160 160">
+                <defs>
+                  <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%"   style="stop-color:#6366f1; stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#2dd4bf; stop-opacity:1" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-bg"   cx="80" cy="80" r="70"></circle>
+                <circle id="ring-fill" class="ring-fill" cx="80" cy="80" r="70"
+                        stroke-dasharray="440" stroke-dashoffset="440"></circle>
+              </svg>
+              <div class="ring-text">
+                <span id="score-display" class="score-big">0</span>
+                <span class="score-denom">/200</span>
+                <span id="pct-display" class="pct-num">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Badge de categoría -->
+          <div id="rank-container" class="rank-container" style="display:none">
+            <div id="rankBadge" class="rank-badge">Calculando...</div>
+          </div>
+
+          <!-- Descripción principal -->
+          <div id="finalFeedback" class="final-feedback" style="display:none"></div>
+
+          <!-- Cita motivadora / reflexión -->
+          <div id="quoteBlock" class="quote-block" style="display:none"></div>
+
+          <!-- Preguntas reflexivas -->
+          <div id="reflexionSection" class="reflexion-section" style="display:none"></div>
+
+          <!-- Botones de acción -->
+          <div id="action-buttons" style="display:none; margin-top:1.5rem; display:none; flex-direction:column; gap:0.85rem; align-items:center;">
+
+            <!-- BOTÓN 1: Enviar datos (sin clave) -->
+            <button id="sendDataBtn" class="btn-primary" style="max-width:340px; width:100%;" onclick="handleSendData()">
+              📤 Enviar mis resultados
+            </button>
+            <div id="sendStatus" class="send-status" style="display:none; text-align:center;"></div>
+
+            <!-- BOTÓN 2: Ver registro (requiere clave) -->
+            <button id="adminAccessBtn" class="admin-access-btn" style="display:block; max-width:340px; width:100%;" onclick="handleAdminAccess()">
+              🔒 Acceder al registro de resultados
+            </button>
+            <div id="adminLoginBox" class="admin-login-box" style="width:100%; max-width:340px;">
+              <input type="password" id="adminKey" class="admin-input" placeholder="Introduce la clave" />
+              <p id="admin-error-msg" style="display:none; color:#ff5252; font-size:0.8rem; font-weight:700; padding:5px 10px; background:rgba(255,82,82,0.1); border-radius:6px;"></p>
+              <button class="admin-verify-btn" onclick="verifyAdmin()">Verificar</button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /#app -->
+
+    <!-- Botones flotantes -->
+    <div class="nav-floats">
+      <button id="nav-to-bottom" class="float-btn down" title="Ir al final"
+        onclick="window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })">
+        <span class="btn-text">¿Ir al final?</span>
+        <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>
+        </svg>
+      </button>
+      <button id="nav-to-top" class="float-btn up" title="Ir al principio"
+        onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+        <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 11l-5-5-5 5M17 18l-5-5-5 5"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         JAVASCRIPT
+    ══════════════════════════════════════ -->
+    <script>
+      // ────────────────────────────────────────────
+      // CONFIGURACIÓN — Reemplazar SHEETS_URL y SHEETS_LINK
+      // antes de publicar
+      // ────────────────────────────────────────────
+      const SHEETS_URL  = 'TU_URL_DE_APPS_SCRIPT_AQUI';
+      const SHEETS_LINK = 'TU_LINK_DE_GOOGLE_SHEETS_AQUI';
+      const ADMIN_KEY   = '24521983';
+
+      // ────────────────────────────────────────────
+      // PREGUNTAS DEL TEST (extraídas del PDF)
+      // ────────────────────────────────────────────
+      const QUESTIONS = [
+        {
+          category: 'TE SENTÍS FUERA DE LUGAR',
+          text: 'Desde que eras joven has sentido que simplemente eres diferente a la mayoría de personas, y sabes que no estás hecho para tratar de encajar con lo establecido como "normal".'
+        },
+        {
+          category: 'ERES DE OTROS MUNDOS',
+          text: 'No encajaste también porque sentís que eres de otros mundos. Si siempre has tenido la sensación de venir de las estrellas, de que tu hogar no está aquí, sino «allá afuera», porque sentís una atracción por el firmamento y todo lo que conlleva.'
+        },
+        {
+          category: 'VINISTE A PROVOCAR EL CAMBIO',
+          text: 'Sentís una gran disonancia con las corporaciones y los sistemas que considerás ineficientes, malintencionados e injustos, como por ejemplo el político, el educativo, el médico y el legal. Sabés que viniste a provocar el cambio hacia un mundo más natural, cooperativo y de beneficio colectivo.'
+        },
+        {
+          category: 'RESISTENCIA A LA AUTORIDAD',
+          text: 'Te resistís ante la autoridad y el sistema laboral jerárquico. Preferís colaboraciones cooperativas, posiciones de mentoría o trabajar en tu propio emprendimiento. Detestás los trabajos rutinarios donde no podés desarrollar todo tu potencial con libertad.'
+        },
+        {
+          category: 'APRENDIZAJE EXPERIMENTAL',
+          text: 'En tu infancia aprendiste de manera experimental y reflexiva, no repetitiva. Así que no solías sacar buenas notas, porque te cuesta aprender de memoria y por obligación. Actualmente no necesitás haber leído un libro entero para tener la sensación de que ya integraste lo que necesitabas.'
+        },
+        {
+          category: 'ALTA SENSIBILIDAD',
+          text: 'Poseés una gran sensibilidad y empatía con las personas que te rodean, y mucha conexión de tipo espiritual. Podés sentir fácilmente las emociones y pensamientos ajenos y, con ello, sentirte abrumado sin entender por qué. El estar en la naturaleza te equilibra y reconecta con tu Ser. Necesitás constantemente poner límites en lo social y emocional para mantenerte en tu centro. La meditación es tu medicina.'
+        },
+        {
+          category: 'INTOLERANCIA A LA MENTIRA',
+          text: 'No soportás la mentira: la telepatía innata te lleva a sentir los pensamientos y emociones de los demás y te puede llevar a crisis existenciales, ya que percibís el desajuste entre lo que el otro dice, hace, piensa y siente. Por eso, es posible que hayas experimentado depresión existencial temprana y sentimientos de impotencia y frustración. Hace tiempo dejaste de ver la televisión ni darle tu atención a las noticias.'
+        },
+        {
+          category: 'SENSIBILIDAD ELÉCTRICA',
+          text: 'Sos sensible a la electricidad: a veces, los relojes y las bombillas dejan de funcionar en tu presencia, o las farolas se apagan cuando caminás debajo de ellas. Tus equipos eléctricos y electrónicos, como los móviles y ordenadores, se estropean con facilidad o tienen reacciones extrañas, muchas veces vinculados a tu estado emocional.'
+        },
+        {
+          category: 'CAPACIDADES PSÍQUICAS',
+          text: 'Has tenido o tenés capacidades psíquicas: por ejemplo, premoniciones, ver ángeles o fantasmas, o luces espontáneas en el aire, experiencias fuera del cuerpo, escuchar voces, sentir presencias, telepatía. Al poder conectar con otras dimensiones, a veces podés ver el aura, percibir la energía de personas y lugares, soñar o saber cosas que ocurrirán en el futuro.'
+        },
+        {
+          category: 'SISTEMA INMUNE EMOCIONAL',
+          text: 'Tu sistema inmune es sensible a tu estado emocional: intuitivamente sabés que tenés la capacidad de autosanarte, si conocés la emoción o el origen ancestral de los síntomas que se manifiestan en vos. Si no estás alineado/a con tu misión pueden aparecer todo tipo de sintomatologías y enfermedades. Por eso, te sentís muy atraído/a por el descubrimiento de este conocimiento.'
+        },
+        {
+          category: 'DIFICULTAD CON EL TIEMPO',
+          text: 'Dificultades para gestionar la tercera dimensión: te cuesta tener consciencia del tiempo, no sos muy bueno para recordar cosas como cumpleaños y fechas. A menudo llegás muy temprano o tarde a las citas. Te cuesta poner límites y organizarte porque tu Alma está conectada a una realidad donde el tiempo y el espacio no existen, y esta 3ª dimensión es todo un reto.'
+        },
+        {
+          category: 'ATRACCIÓN ESPIRITUAL',
+          text: 'Sentís atracción por la espiritualidad: buscás el significado de tu vida y comprensión del mundo a través de la espiritualidad, no la religión, ya que sentís una conexión directa con la Fuente. Tenés sed de conocer la Verdad y tu propia Naturaleza, el por qué te has encarnado y el significado de lo que percibís. Tu fuente de información son los grupos, cursos, vídeos y libros de crecimiento personal y espiritual.'
+        },
+        {
+          category: 'SEXUALIDAD SAGRADA',
+          text: 'La sexualidad como está establecida en nuestra sociedad no te convence. Podés sentirte muy frustrado/a y desconectado/a al no encontrar tu alma gemela, alguien con quien compartir todos los aspectos de la vida, en especial, que tenga estas inquietudes espirituales. Te has planteado explorar tipos alternativos de sexualidad, más abiertos e inclusivos.'
+        },
+        {
+          category: 'BÚSQUEDA DE ARMONÍA',
+          text: 'Buscás la armonía: para vos, el sistema actual es violento, agresivo e irrespetuoso. Podés sentir frustración y enojo con esta realidad, pero siempre tratás de hacer que el mundo a tu alrededor se vuelva armonioso y pacífico. No intentás controlar a los demás y no querés que los demás te controlen a vos. No podés soportar la crueldad y el abuso de animales, niños, mujeres u otros. Tendés a preferir la soledad y la meditación para encontrar la armonía, antes de los bullicios, que te alteran.'
+        },
+        {
+          category: 'AMOR A LA NATURALEZA',
+          text: 'Amás a los animales y a la naturaleza: sentís un gran amor y respeto por la naturaleza en todas sus manifestaciones: Gaia, sus bosques, montañas, mares, animales, etc. Sentís una profunda y mística conexión con los gatos, los delfines y las ballenas, casi como tus parientes. Tendés a ser vegetariano, vegano o incluso pránico.'
+        },
+        {
+          category: 'FUERA DEL SISTEMA MONETARIO',
+          text: 'No estás orientado al sistema monetario: este sistema de dinero igual a poder y la estructura corporativa no es realmente para vos. Esto no significa que no puedas encontrar tu camino o incluso tener éxito en este sistema, pero siempre te sentirás un poco incómodo/a cuando lo hagas. Fantaseas con un sistema donde el dinero no sea necesario y pueda usarse el trueque, porque sabés que es lo más natural.'
+        },
+        {
+          category: 'MISTERIOS Y CONSPIRACIONES',
+          text: 'Te atraen los misterios y las conspiraciones: podés creer fácilmente en la existencia de OVNIS y seres extraterrestres. Incluso el concepto de «somos uno» te resuena muy familiar y natural. Presentís que hay una realidad que los gobiernos están ocultando, pero que internamente sabés que es para controlarnos y que todo acabará descubriéndose para que la Humanidad pueda ser liberada.'
+        },
+        {
+          category: 'DESPERTAR DE CONSCIENCIA',
+          text: 'En algún momento en tu vida experimentaste un "despertar de consciencia" y descubriste que la realidad tiene un sentido más espiritual, un propósito, y sentiste el llamado a despertar a otros. Esto te llevó a la frustración y el aislamiento, y ahora respetás el camino de cada uno y tratás de ser tu mejor versión.'
+        },
+        {
+          category: 'QUERER MEJORAR EL MUNDO',
+          text: 'Querés mejorar el mundo: intuitivamente sabés que has venido a hacer algo para cambiar y mejorar el mundo, pero podés tener problemas para identificar tu camino, tu Ikigai. Ya que las posibilidades que ofrece la sociedad son muy limitadas y no encajan con las que elegirías libremente. Te atraen profesiones en las que puedas ayudar al prójimo y a la Naturaleza a vivir en armonía.'
+        },
+        {
+          category: 'ARTE Y CONEXIÓN',
+          text: 'El arte te ayuda a conectarte: algo mágico sucede cuando empezás a escribir, pintar, cantar, bailar o hacer cualquier otra forma de expresión creativa. Sentís casi como si una fuerza más allá de vos mismo se apoderara de vos y creara a través de vos. Esto se llama canalización, y lo hacés intuitivamente.'
+        }
+      ];
+
+      // ────────────────────────────────────────────
+      // CONTENIDO DE RESULTADOS POR CATEGORÍA
+      // ────────────────────────────────────────────
+      const RESULTS = {
+        'no-semilla': {
+          title: 'Tu resultado: Alma Terrena',
+          badge: 'Alma Terrena',
+          badgeClass: 'badge-no-semilla',
+          description: `
+            <p>Posiblemente tu alma se encarnó en la Tierra por primera vez, o lleva muchas encarnaciones aquí. Eso es una <em>fortaleza enorme</em>, no una limitación.</p>
+            <p>Sos un alma profundamente anclada a la experiencia humana. Sentís que la vida se basa en lo que percibís y vivís directamente, y tenés una <strong>conexión natural con el mundo tangible</strong> que muchos buscan sin encontrar. Tu camino es valioso, necesario y completamente tuyo.</p>
+            <p>Si algo en estas preguntas te despertó curiosidad, podés explorar estos temas a tu ritmo. Tu intuición, que seguramente usás para tomar decisiones, es el primer paso hacia cualquier profundización que desees.</p>
+          `,
+          quote: 'No todos hemos venido con la misma misión. El mundo necesita almas que anclen la experiencia humana con los pies en la tierra tanto como necesita las que miran las estrellas. Tu camino es igualmente sagrado, y el mundo es mejor porque existís exactamente como sos.',
+          reflexiones: [
+            '¿La vida puede tener un significado más profundo del que los medios nos muestran?',
+            '¿Hay algún modo de percibir la vida que te ayude a vivir con mayor felicidad?',
+            '¿Qué es lo que verdaderamente te hace sentir pleno/a y conectado/a?',
+            '¿Tu intuición te está señalando algo que todavía no has explorado?'
+          ]
+        },
+        'semilla-dormida': {
+          title: 'Tu resultado: Semilla Estelar Dormida',
+          badge: 'Semilla Estelar Dormida',
+          badgeClass: 'badge-dormida',
+          description: `
+            <p>Has escuchado el término Semilla Estelar y algo se despertó en vos que te invita a profundizar. Posiblemente sentís una voz interna que te susurra que todo lo que te ha sucedido tiene un sentido más profundo del que nadie te ha explicado hasta ahora.</p>
+            <p>Eso significa que estás en la <em>Búsqueda</em>, que es el segundo paso después del Cuestionamiento primordial. Sos una Semilla Estelar, pero todavía estás comenzando a traspasar el umbral de consciencia que te llevará al Despertar.</p>
+            <p>Sentís desde hace tiempo que hay una distorsión básica en el mundo. Tenés la esperanza de que hay una solución, y por eso seguiste el llamado de tu intuición que te trajo hasta aquí. <strong>Eso ya es una señal poderosa.</strong></p>
+          `,
+          quote: 'Estás muy cerca de cambiar tu percepción de la vida. Seguí tu intuición: cuando escuches una información nueva dos veces, es la señal. Tu alma te está susurrando el camino. No hace falta correr; solo hace falta escuchar.',
+          reflexiones: [
+            '¿Tiene sentido mi vida tal como la estoy viviendo ahora?',
+            '¿Me siento feliz y pleno/a con las decisiones que estoy tomando?',
+            '¿Es importante para mí sentir que mi actividad contribuye a algo más grande?',
+            '¿Quiero hacer algo distinto que me saque de la sensación de vivir corriendo en la rueda del hámster?',
+            '¿Me atrevo a profundizar en la madriguera del autoconocimiento?'
+          ]
+        },
+        'semilla-despierta': {
+          title: 'Tu resultado: Semilla Estelar Despierta',
+          badge: 'Semilla Estelar Despierta',
+          badgeClass: 'badge-despierta',
+          description: `
+            <p>¡Confirmado! Sos una Semilla Estelar y en algún lugar de vos ya lo sabías. Algo en tu intuición te lo llevaba diciendo hace mucho tiempo, aunque quizás no encontrabas las palabras para nombrarlo.</p>
+            <p>Significa que <em>hace tiempo que estás en tu camino espiritual</em> y sabés que no hay marcha atrás. Toda la sensación de no encajar hace tiempo que la tenés asumida, y tratás de relacionarte principalmente con personas afines a tus intereses espirituales.</p>
+            <p>Sos una persona que trata de ser un ejemplo de sus propios principios morales, alineados con el amor y el respeto por la vida y por vos mismo/a. <strong>Tratás de inspirar a otros que todavía no han despertado.</strong> Para eso decidiste venir: para colaborar con tus dones y talentos en la evolución planetaria, en este momento tan importante de su historia.</p>
+          `,
+          quote: 'Despertar no es el final del camino, es el comienzo del trabajo real. Tu misión es ser luz donde hay oscuridad, sin perder la compasión por quienes aún no han despertado. Recordá: incluso la estrella más brillante comenzó siendo semilla.',
+          reflexiones: [
+            '¿Te rodeás de personas que te nutren e inspiran en tu camino?',
+            '¿Sos consciente de tu Misión de vida y de los pasos para cumplirla?',
+            '¿Te guiás constantemente por tu intuición, aún cuando es incómodo?',
+            '¿Tu vida fluye con prosperidad, ligereza y armonía?',
+            '¿Qué necesitás soltar para alinearte más plenamente con tu propósito?'
+          ]
+        }
+      };
+
+      // ────────────────────────────────────────────
+      // ESTADO DE LA APLICACIÓN
+      // ────────────────────────────────────────────
+      let studentData  = {};
+      let answers      = new Array(20).fill(0); // 0 = no respondida
+
+      // ────────────────────────────────────────────
+      // SCROLL — Botones flotantes y barra de marca
+      // ────────────────────────────────────────────
+      window.onscroll = function () {
+        const topBtn    = document.getElementById('nav-to-top');
+        const bottomBtn = document.getElementById('nav-to-bottom');
+        const brandBar  = document.getElementById('sticky-brand-bar');
+        const scrollY   = window.scrollY || document.documentElement.scrollTop;
+        const wH        = window.innerHeight;
+        const bH        = document.documentElement.scrollHeight;
+
+        brandBar.classList.toggle('visible', scrollY > 150);
+
+        if (scrollY > 300) {
+          topBtn.style.opacity = '1'; topBtn.style.pointerEvents = 'auto'; topBtn.style.transform = 'translateY(0)';
+        } else {
+          topBtn.style.opacity = '0'; topBtn.style.pointerEvents = 'none'; topBtn.style.transform = 'translateY(20px)';
+        }
+        if (scrollY + wH < bH - 100) {
+          bottomBtn.style.opacity = '1'; bottomBtn.style.pointerEvents = 'auto'; bottomBtn.style.transform = 'translateY(0)';
+        } else {
+          bottomBtn.style.opacity = '0'; bottomBtn.style.pointerEvents = 'none'; bottomBtn.style.transform = 'translateY(-20px)';
+        }
+      };
+      window.dispatchEvent(new Event('scroll'));
+
+      // ────────────────────────────────────────────
+      // INIT
+      // ────────────────────────────────────────────
+      window.addEventListener('DOMContentLoaded', () => {
+        generateStars();
+        initVideoOverlay();
+        initForm();
+        document.getElementById('reviewBtn').addEventListener('click', showReview);
+        document.getElementById('editBtn').addEventListener('click', () => showScreen('screen-test'));
+        document.getElementById('submitBtn').addEventListener('click', showResults);
+      });
+
+      // ────────────────────────────────────────────
+      // ESTRELLAS DE FONDO
+      // ────────────────────────────────────────────
+      function generateStars() {
+        const bg = document.getElementById('stars-bg');
+        for (let i = 0; i < 130; i++) {
+          const s    = document.createElement('div');
+          s.className = 'star';
+          const size  = Math.random() * 3 + 0.8;
+          s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*6+4).toFixed(1)}s;animation-delay:${(Math.random()*5).toFixed(1)}s`;
+          bg.appendChild(s);
+        }
+      }
+
+      // ────────────────────────────────────────────
+      // VIDEO INTRO
+      // ────────────────────────────────────────────
+      function initVideoOverlay() {
+        const overlay  = document.getElementById('video-overlay');
+        const video    = document.getElementById('intro-video');
+        const controls = document.getElementById('intro-controls');
+        const playBtn  = document.getElementById('play-intro');
+        const skipBtn  = document.getElementById('skip-intro');
+
+        const dismiss = () => {
+          overlay.classList.add('hidden');
+          sessionStorage.setItem('testStarted', '1');
+          setTimeout(() => overlay.remove(), 1000);
+        };
+
+        playBtn.onclick = () => { video.play(); controls.style.display = 'none'; };
+        skipBtn.onclick = dismiss;
+        video.onended   = dismiss;
+
+        try {
+          const navEntries  = performance.getEntriesByType('navigation');
+          const isReload    = navEntries.length > 0 && navEntries[0].type === 'reload';
+          const alreadyDone = sessionStorage.getItem('testStarted');
+          if (isReload && alreadyDone) { dismiss(); }
+        } catch(e) { /* noop */ }
+      }
+
+      // ────────────────────────────────────────────
+      // FORMULARIO — Validación y envío
+      // ────────────────────────────────────────────
+      function initForm() {
+        const startBtn = document.getElementById('startTestBtn');
+        const ids      = ['nombre', 'apellido', 'dni', 'email'];
+
+        const validate = () => {
+          const n = document.getElementById('nombre').value.trim();
+          const a = document.getElementById('apellido').value.trim();
+          const d = document.getElementById('dni').value.trim();
+          const e = document.getElementById('email').value.trim();
+
+          toggleErr('nombre-error',   'nombre',   n === '');
+          toggleErr('apellido-error', 'apellido', a === '');
+          toggleErr('dni-error',      'dni',      d.length < 7);
+          if (e) {
+            const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+            toggleErr('email-error', 'email', !emailOk);
+          } else {
+            toggleErr('email-error', 'email', false);
+          }
+
+          const emailVal    = e ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) : true;
+          startBtn.disabled = !(n && a && d.length >= 7 && emailVal);
+        };
+
+        ids.forEach(id => document.getElementById(id).addEventListener('input', validate));
+        validate();
+
+        document.getElementById('studentForm').addEventListener('submit', e => {
+          e.preventDefault();
+          validate();
+          if (startBtn.disabled) return;
+          studentData = {
+            nombre:   document.getElementById('nombre').value.trim(),
+            apellido: document.getElementById('apellido').value.trim(),
+            dni:      document.getElementById('dni').value.trim(),
+            email:    document.getElementById('email').value.trim()
+          };
+          buildTest();
+          showScreen('screen-test');
+        });
+      }
+
+      function toggleErr(errId, inputId, isError) {
+        document.getElementById(errId).classList.toggle('visible', isError);
+        document.getElementById(inputId).classList.toggle('input-error', isError);
+      }
+
+      // ────────────────────────────────────────────
+      // TEST — Construcción de preguntas
+      // ────────────────────────────────────────────
+      function buildTest() {
+        const container = document.getElementById('questions-container');
+        container.innerHTML = '';
+
+        QUESTIONS.forEach((q, idx) => {
+          const card     = document.createElement('div');
+          card.className = 'card question-card';
+          card.style.animationDelay = `${idx * 0.04}s`;
+
+          // Círculos 1-10
+          const circlesHtml = Array.from({ length: 10 }, (_, i) => i + 1)
+            .map(val => `
+              <button type="button"
+                class="circle-btn${answers[idx] === val ? ' selected' : ''}"
+                data-q="${idx}" data-val="${val}"
+                aria-label="Valor ${val} para pregunta ${idx + 1}">
+                ${val}
+              </button>
+            `).join('');
+
+          card.innerHTML = `
+            <div class="q-header">
+              <div class="q-num">${idx + 1}</div>
+              <div class="q-content">
+                <div class="q-category">${q.category}</div>
+                <div class="q-text">${q.text}</div>
+              </div>
+            </div>
+            <div class="scale-container">
+              <div class="circles-row">${circlesHtml}</div>
+              <div class="scale-labels-row">
+                <span>No</span>
+                <span>Más o menos</span>
+                <span>Sí</span>
+              </div>
+              <div class="selected-value-display" id="val-display-${idx}">
+                ${answers[idx] > 0 ? `Seleccionado: <strong>${answers[idx]}/10</strong>` : ''}
+              </div>
+            </div>
+          `;
+
+          // Eventos en los círculos
+          card.querySelectorAll('.circle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const qIdx = parseInt(btn.dataset.q);
+              const val  = parseInt(btn.dataset.val);
+
+              // Deseleccionar si mismo valor → toggle off
+              if (answers[qIdx] === val) {
+                answers[qIdx] = 0;
+                card.querySelectorAll('.circle-btn').forEach(b => b.classList.remove('selected'));
+                document.getElementById(`val-display-${qIdx}`).innerHTML = '';
+              } else {
+                answers[qIdx] = val;
+                card.querySelectorAll('.circle-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                document.getElementById(`val-display-${qIdx}`).innerHTML =
+                  `Seleccionado: <strong>${val}/10</strong>`;
+              }
+              updateTestProgress();
+            });
+          });
+
+          container.appendChild(card);
+        });
+
+        updateTestProgress();
+      }
+
+      // ────────────────────────────────────────────
+      // TEST — Progreso
+      // ────────────────────────────────────────────
+      function updateTestProgress() {
+        const answered = answers.filter(a => a > 0).length;
+        const pct      = (answered / 20) * 100;
+
+        document.getElementById('progress-fill').style.width = `${pct}%`;
+        document.getElementById('progress-text').textContent = `${answered} / 20 respondidas`;
+
+        // Actualizar mapa de respuestas
+        const map = document.getElementById('answer-map');
+        map.innerHTML = '';
+        answers.forEach((val, idx) => {
+          const dot = document.createElement('div');
+          dot.className = val > 0 ? 'map-dot answered' : 'map-dot unanswered';
+          dot.textContent = val > 0 ? val : (idx + 1);
+          // Click en el dot lleva a la pregunta
+          dot.title = val > 0 ? `Pregunta ${idx+1}: ${val}/10` : `Pregunta ${idx+1}: sin responder`;
+          dot.addEventListener('click', () => {
+            const card = document.querySelectorAll('.question-card')[idx];
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+          map.appendChild(dot);
+        });
+
+        document.getElementById('map-title').textContent =
+          answered === 20
+            ? '✓ Todas respondidas — ¡podés ver tu resultado!'
+            : `Respondidas: ${answered} / 20${answered < 20 ? ' — las sin responder contarán como 0' : ''}`;
+
+        // Botón siempre visible
+        document.getElementById('test-footer').style.display = 'block';
+      }
+
+      // ────────────────────────────────────────────
+      // REVISIÓN
+      // ────────────────────────────────────────────
+      function showReview() {
+        const grid = document.getElementById('review-grid');
+        grid.innerHTML = '';
+        const total = answers.reduce((s, v) => s + v, 0);
+
+        QUESTIONS.forEach((q, idx) => {
+          const item = document.createElement('div');
+          item.className = 'review-item';
+          item.innerHTML = `
+            <div class="review-q-num">${idx + 1}</div>
+            <div class="review-q-text">${q.category}</div>
+            <div class="review-q-val">${answers[idx]}<span>/10</span></div>
+          `;
+          grid.appendChild(item);
+        });
+
+        document.getElementById('review-score').innerHTML =
+          `${total}<span>/200</span>`;
+
+        showScreen('screen-review');
+      }
+
+      // ────────────────────────────────────────────
+      // RESULTADOS
+      // ────────────────────────────────────────────
+      function showResults() {
+        const total = answers.reduce((s, v) => s + v, 0);
+        // pct normalizado: score 20 = 0%, score 200 = 100%
+        const pct   = Math.round(((total - 20) / 180) * 100);
+
+        // Determinar categoría
+        let catKey;
+        if      (total <= 67)  catKey = 'no-semilla';
+        else if (total <= 133) catKey = 'semilla-dormida';
+        else                   catKey = 'semilla-despierta';
+
+        const cat = RESULTS[catKey];
+
+        // Actualizar anillo
+        document.getElementById('score-display').textContent = total;
+        document.getElementById('pct-display').textContent   = `${pct}%`;
+        document.getElementById('result-title').textContent  = cat.title;
+
+        const circumference = 2 * Math.PI * 70; // ~440
+        const offset = circumference - (pct / 100) * circumference;
+        setTimeout(() => {
+          document.getElementById('ring-fill').style.strokeDashoffset = offset;
+        }, 400);
+
+        // Badge
+        const rankContainer = document.getElementById('rank-container');
+        const rankBadge     = document.getElementById('rankBadge');
+        rankContainer.style.display = 'block';
+        rankBadge.textContent       = cat.badge;
+        rankBadge.className         = `rank-badge ${cat.badgeClass}`;
+
+        // Descripción
+        const feedbackEl = document.getElementById('finalFeedback');
+        feedbackEl.style.display = 'block';
+        feedbackEl.innerHTML     = cat.description;
+
+        // Cita
+        const quoteEl = document.getElementById('quoteBlock');
+        quoteEl.style.display = 'block';
+        quoteEl.textContent   = cat.quote;
+
+        // Reflexiones
+        const refEl  = document.getElementById('reflexionSection');
+        const liHtml = cat.reflexiones.map(r => `<li>${r}</li>`).join('');
+        refEl.style.display = 'block';
+        refEl.innerHTML     = `<h4>✦ Preguntas para reflexionar</h4><ul>${liHtml}</ul>`;
+
+        // Mostrar botones de acción
+        const actionBtns = document.getElementById('action-buttons');
+        actionBtns.style.display = 'flex';
+
+        // Guardar score y categoría para uso del botón de envío
+        actionBtns.dataset.score    = total;
+        actionBtns.dataset.category = cat.badge;
+        actionBtns.dataset.pct      = pct;
+
+        // Resetear estado del botón de envío
+        const sendBtn = document.getElementById('sendDataBtn');
+        sendBtn.disabled    = false;
+        sendBtn.textContent = '📤 Enviar mis resultados';
+
+        showScreen('screen-results');
+      }
+
+      // ────────────────────────────────────────────
+      // BOTÓN "ENVIAR MIS RESULTADOS" (sin clave)
+      // ────────────────────────────────────────────
+      function handleSendData() {
+        const actionBtns = document.getElementById('action-buttons');
+        const score    = parseInt(actionBtns.dataset.score);
+        const category = actionBtns.dataset.category;
+        const pct      = parseInt(actionBtns.dataset.pct);
+        sendToSheets(score, category, pct);
+      }
+
+      // ────────────────────────────────────────────
+      // ENVÍO A GOOGLE SHEETS
+      // ────────────────────────────────────────────
+      function sendToSheets(score, category, pct) {
+        const sendBtn  = document.getElementById('sendDataBtn');
+        const statusEl = document.getElementById('sendStatus');
+
+        if (!SHEETS_URL || SHEETS_URL === 'TU_URL_DE_APPS_SCRIPT_AQUI') {
+          statusEl.style.display  = 'block';
+          statusEl.style.color    = '#f87171';
+          statusEl.textContent    = '⚠ URL de Google Sheets no configurada todavía.';
+          return;
+        }
+
+        sendBtn.disabled    = true;
+        sendBtn.textContent = '⏳ Enviando...';
+        statusEl.style.display  = 'block';
+        statusEl.style.color    = '#94a3b8';
+        statusEl.textContent    = 'Guardando tus resultados...';
+
+        const payload = {
+          nombre:     studentData.nombre,
+          apellido:   studentData.apellido,
+          dni:        studentData.dni,
+          email:      studentData.email || '',
+          score:      score,
+          categoria:  category,
+          porcentaje: pct,
+          timestamp:  new Date().toLocaleString('es-AR')
+        };
+
+        fetch(SHEETS_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        })
+        .then(r => r.json())
+        .then(() => {
+          statusEl.style.color    = '#4ade80';
+          statusEl.textContent    = '✓ ¡Resultados enviados correctamente!';
+          sendBtn.textContent     = '✓ Enviado';
+          sendBtn.style.background = 'linear-gradient(135deg, #166534, #14532d)';
+        })
+        .catch(() => {
+          statusEl.style.color    = '#f87171';
+          statusEl.textContent    = '⚠ Error al enviar. Intentá de nuevo.';
+          sendBtn.disabled        = false;
+          sendBtn.textContent     = '📤 Reintentar envío';
+        });
+      }
+
+      // ────────────────────────────────────────────
+      // ADMIN
+      // ────────────────────────────────────────────
+      function handleAdminAccess() {
+        const box = document.getElementById('adminLoginBox');
+        box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+      }
+
+      function verifyAdmin() {
+        const input  = document.getElementById('adminKey');
+        const errMsg = document.getElementById('admin-error-msg');
+
+        if (input.value.trim() === ADMIN_KEY) {
+          errMsg.style.display = 'none';
+          if (SHEETS_LINK && SHEETS_LINK !== 'TU_LINK_DE_GOOGLE_SHEETS_AQUI') {
+            window.open(SHEETS_LINK, '_blank');
+          } else {
+            alert('Configurá SHEETS_LINK en el código para ver el registro.');
+          }
+          const total = answers.reduce((s, v) => s + v, 0);
+          const summary = `${studentData.nombre} ${studentData.apellido} | DNI: ${studentData.dni} | Puntaje: ${total}/200`;
+          navigator.clipboard.writeText(summary).catch(() => {});
+        } else {
+          errMsg.style.display = 'block';
+          errMsg.textContent   = '❌ Clave incorrecta. Intentá de nuevo.';
+          input.style.animation = 'shake 0.35s ease';
+          setTimeout(() => { input.style.animation = ''; }, 400);
+        }
+      }
+
+      // ────────────────────────────────────────────
+      // UTILIDADES
+      // ────────────────────────────────────────────
+      function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => {
+          s.classList.remove('active');
+          s.style.display = 'none';
+        });
+        const target = document.getElementById(id);
+        if (target) {
+          target.style.display = 'block';
+          target.classList.add('active');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    </script>
+
+  </body>
+</html>
